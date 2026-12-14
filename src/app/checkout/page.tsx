@@ -72,8 +72,9 @@ function CheckoutInner() {
         trainId, date, from, to,
         passengerName: name.trim(), passengerPhone: phone.trim(), seats,
       });
-      setServerError("");
-      router.push("/my-bookings");
+      const pay = await apiPost<{ mode: string; redirectUrl: string; booking: Booking }>("/api/payments/init", { bookingId: booking.id });
+      if (pay.mode === "demo") router.push(pay.redirectUrl);
+      else window.location.href = pay.redirectUrl;
     } catch (err) {
       setServerError(err instanceof Error ? err.message : "বুকিং করা যায়নি। আবার চেষ্টা করুন।");
       setBusy(false);
@@ -86,7 +87,7 @@ function CheckoutInner() {
     <div className="mx-auto max-w-5xl px-4 pb-4">
       <StepIndicator current={3} />
       <h1 className="text-2xl font-extrabold text-gray-900">যাত্রীর তথ্য দিন</h1>
-      <p className="mt-1 text-gray-600">টিকিটে যে নাম ও নম্বর থাকবে সেটি লিখুন। বুকিং হলে আসন ১০ মিনিট hold থাকবে। পেমেন্টের ব্যবস্থা Phase 5-এ আসবে।</p>
+      <p className="mt-1 text-gray-600">টিকিটে যে নাম ও নম্বর থাকবে সেটি লিখুন। তারপর পেমেন্টের ধাপে যাবেন।</p>
 
       {seats.length === 0 ? (
         <div className={`${cardCls} mt-6 p-8 text-center`}>

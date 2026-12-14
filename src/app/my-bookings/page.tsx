@@ -2,8 +2,8 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Ticket, Search, Ban } from "lucide-react";
-import { apiGet, apiPatch } from "@/lib/api";
+import { Ticket, Search, Ban, Eye, CreditCard } from "lucide-react";
+import { apiGet, apiPatch, apiPost } from "@/lib/api";
 import type { Booking } from "@/lib/types";
 import { formatDateBn, taka, toBn } from "@/lib/format";
 import { Spinner, ErrorBox, StatusBadge, cardCls, btnPrimary } from "@/components/ui";
@@ -42,11 +42,22 @@ export default function MyBookingsPage() {
     } finally { setBusyId(""); }
   }
 
+  async function payNow(id: string) {
+    setBusyId(id);
+    try {
+      const pay = await apiPost<{ mode: string; redirectUrl: string }>("/api/payments/init", { bookingId: id });
+      if (pay.mode === "demo") router.push(pay.redirectUrl);
+      else window.location.href = pay.redirectUrl;
+    } catch (e) {
+      setNotice(e instanceof Error ? e.message : "পেমেন্ট শুরু করা যায়নি।");
+      setBusyId("");
+    }
+  }
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8">
       <h1 className="flex items-center gap-2 text-2xl font-extrabold text-gray-900"><Ticket className="text-[#006a4e]" size={26} /> আমার টিকিট</h1>
-      <p className="mt-1 text-gray-600">আপনার সব বুকিং এখানে পাবেন — বুকিং দেখুন, দরকার হলে বাতিল করুন। পেমেন্ট Phase 5-এ আসবে।</p>
+      <p className="mt-1 text-gray-600">আপনার সব বুকিং এখানে পাবেন — টিকিট দেখুন, পেমেন্ট বাকি থাকলে শেষ করুন, দরকার হলে বাতিল করুন।</p>
       {notice && <p className="mt-4 rounded-xl bg-green-50 border border-green-200 px-4 py-3 font-semibold text-green-900">{notice}</p>}
 
       <div className="mt-6 space-y-4">
@@ -89,8 +100,12 @@ export default function MyBookingsPage() {
                 </div>
               ) : (
                 <div className="mt-4 flex flex-wrap gap-2 border-t border-dashed border-gray-200 pt-4">
-                  <span className="inline-flex items-center rounded-lg bg-gray-100 px-4 py-2 text-sm font-bold text-gray-500">টিকিট ও পেমেন্ট Phase 5-এ আসবে</span>
-                  
+                  <Link href={`/ticket/${b.id}`} className="inline-flex items-center gap-1.5 rounded-lg bg-[#006a4e] px-4 py-2 text-sm font-bold text-white hover:bg-[#00543e]"><Eye size={15} /> টিকিট দেখুন</Link>
+                  {pending && (
+                    <button onClick={() => payNow(b.id)} disabled={busyId === b.id} className="inline-flex items-center gap-1.5 rounded-lg bg-[#d92323] px-4 py-2 text-sm font-bold text-white hover:opacity-90 disabled:opacity-50">
+                      <CreditCard size={15} /> {busyId === b.id ? "অপেক্ষা করুন…" : "এখনই পেমেন্ট করুন"}
+                    </button>
+                  )}
                   {cancellable && (
                     <button onClick={() => setConfirmId(b.id)} className="inline-flex items-center gap-1.5 rounded-lg border border-red-300 bg-white px-4 py-2 text-sm font-bold text-[#d92323] hover:bg-red-50"><Ban size={15} /> বাতিল করুন</button>
                   )}
