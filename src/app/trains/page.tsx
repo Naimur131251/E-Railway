@@ -14,7 +14,6 @@ function TrainsInner() {
   const from = sp.get("from") || "", to = sp.get("to") || "", date = sp.get("date") || "", cls = sp.get("class") || "";
   const [trains, setTrains] = useState<TrainSearchResult[] | null>(null);
   const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
 
   const load = useCallback(() => {
     setTrains(null); setError("");
@@ -32,7 +31,6 @@ function TrainsInner() {
   return (
     <div className="mx-auto max-w-5xl px-4 pb-4">
       <StepIndicator current={2} />
-      {notice && <p className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 font-semibold text-amber-800">{notice}</p>}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-extrabold text-gray-900">
@@ -47,7 +45,7 @@ function TrainsInner() {
           <Pencil size={16} /> খোঁজ বদলান
         </Link>
       </div>
-      <p className="mt-3 text-sm text-gray-600">পছন্দের ট্রেনের ক্লাসে <strong>“আসন বেছে নিন”</strong> বাটনে ক্লিক করুন — আসন বাছাই Phase 4-এ আসবে।</p>
+      <p className="mt-3 text-sm text-gray-600">পছন্দের ট্রেনের ক্লাসে <strong>“আসন বেছে নিন”</strong> বাটনে ক্লিক করুন — এরপর কোচের মানচিত্র থেকে নিজের আসনটি বেছে নিতে পারবেন।</p>
 
       <div className="mt-6 space-y-4">
         {error ? (
@@ -106,12 +104,13 @@ function TrainsInner() {
                     ) : (
                       <p className="text-sm font-bold text-[#d92323]">আসন নেই</p>
                     )}
-                    <button type="button" onClick={() => setNotice("আসন বাছাই ও বুকিং পরের ধাপে (Phase 4) আসবে। এই phase-এ ট্রেন, সময়, ভাড়া আর খালি আসন দেখা যাচ্ছে।")}
+                    <Link
+                      href={`/trains/${t.id}/seats?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}&date=${encodeURIComponent(date)}&class=${encodeURIComponent(c.name)}`}
                       aria-disabled={c.available === 0}
                       className={`mt-3 block rounded-lg px-3 py-2 text-center text-sm font-bold ${c.available > 0 ? "bg-[#006a4e] text-white hover:bg-[#00543e]" : "pointer-events-none bg-gray-200 text-gray-400"}`}
                     >
                       আসন বেছে নিন
-                    </button>
+                    </Link>
                   </div>
                 ))}
               </div>
