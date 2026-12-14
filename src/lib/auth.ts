@@ -54,6 +54,12 @@ export const auth = betterAuth({
         required: false,
         input: true,
       },
+      // Optional email only for Forgot-PIN OTP — never used for login.
+      recoveryEmail: {
+        type: "string",
+        required: false,
+        input: true,
+      },
     },
   },
   session: {

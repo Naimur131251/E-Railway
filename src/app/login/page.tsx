@@ -18,6 +18,7 @@ function LoginInner() {
   const router = useRouter();
   const sp = useSearchParams();
   const next = sp.get("next") || "";
+  const pinReset = sp.get("reset") === "1";
   const { setUser, refresh } = useAuth();
   const [tab, setTab] = useState<"passenger" | "staff">("passenger");
   const [phone, setPhone] = useState("");
@@ -109,6 +110,7 @@ function LoginInner() {
         <h1 className="text-2xl font-extrabold text-gray-900">লগইন করুন</h1>
         <p className="mt-1 text-sm text-gray-600">টিকিট কাটতে ও আপনার বুকিং দেখতে অ্যাকাউন্টে লগইন করুন।</p>
         {next && <p className="mt-3 rounded-xl bg-green-50 border border-green-100 px-4 py-2.5 text-sm font-semibold text-green-900">লগইন হলেই আপনি যেখানে ছিলেন সেখানেই ফিরে যাবেন — আসন বাছাই হারাবে না।</p>}
+        {pinReset && <p className="mt-3 rounded-xl bg-green-50 border border-green-200 px-4 py-2.5 text-sm font-semibold text-green-900">নতুন পিন সেট হয়ে গেছে। এবার নতুন পিন দিয়ে লগইন করুন।</p>}
 
         <div className="mt-6 flex gap-1 rounded-xl border border-gray-200 bg-gray-50 p-1" role="tablist">
           <button type="button" role="tab" aria-selected={tab === "passenger"}
@@ -147,6 +149,9 @@ function LoginInner() {
                 </button>
               </div>
               <FieldError>{errors.pin}</FieldError>
+              <p className="mt-1.5 text-right">
+                <Link href="/forgot-pin" className="text-sm font-bold text-[#006a4e] hover:underline">PIN ভুলে গেছেন?</Link>
+              </p>
             </div>
             {lockSeconds > 0 ? (
               <p className="rounded-xl bg-red-600 px-4 py-3 text-center font-extrabold text-white">
@@ -163,7 +168,7 @@ function LoginInner() {
               অ্যাকাউন্ট নেই?{" "}
               <Link href={`/register${next ? `?next=${encodeURIComponent(next)}` : ""}`} className="font-bold text-[#006a4e] hover:underline">নতুন অ্যাকাউন্ট খুলুন</Link>
             </p>
-            <p className="text-center text-xs text-gray-500">পিন ভুলে গেলে অ্যাডমিনের সাথে যোগাযোগ করুন — অ্যাডমিন নতুন পিন সেট করে দিতে পারবেন।</p>
+            <p className="text-center text-xs text-gray-500">রেজিস্ট্রেশনের সময় ইমেইল না দিয়ে থাকলে অ্যাডমিনের সাথে যোগাযোগ করুন — অ্যাডমিন নতুন পিন সেট করে দিতে পারবেন।</p>
           </form>
         ) : (
           <form onSubmit={submitStaff} className="mt-6 space-y-4" noValidate>

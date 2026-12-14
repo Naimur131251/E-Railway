@@ -12,7 +12,7 @@ function RegisterInner() {
   const sp = useSearchParams();
   const next = sp.get("next") || "";
   const { setUser, refresh } = useAuth();
-  const [form, setForm] = useState({ name: "", phone: "", pin: "", confirm: "" });
+  const [form, setForm] = useState({ name: "", phone: "", pin: "", confirm: "", recoveryEmail: "" });
   const [showPin, setShowPin] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [serverError, setServerError] = useState("");
@@ -31,6 +31,9 @@ function RegisterInner() {
     if (["0000", "1234", "1111"].includes(form.pin))
       errs.pin = "এই পিনটি খুব সহজ — অন্য একটি ৪ ডিজিটের পিন বেছে নিন।";
     if (form.confirm !== form.pin) errs.confirm = "দুইবার লেখা পিন মিলছে না। আবার লিখুন।";
+    const recoveryEmail = form.recoveryEmail.trim().toLowerCase();
+    if (recoveryEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recoveryEmail))
+      errs.recoveryEmail = "সঠিক ইমেইল ঠিকানা লিখুন, অথবা ঘরটি খালি রাখুন।";
     setErrors(errs);
     if (Object.keys(errs).length) return;
     setBusy(true); setServerError("");
@@ -41,6 +44,7 @@ function RegisterInner() {
         email: `${phone}@passenger.erailway.local`,
         password: form.pin,
         phoneNumber: phone,
+        ...(recoveryEmail ? { recoveryEmail } : {}),
       });
       if (error || !data?.user) {
         const msg = error?.message || "";
@@ -85,7 +89,7 @@ function RegisterInner() {
       <div className={`${cardCls} p-6 sm:p-8`}>
         <h1 className="text-2xl font-extrabold text-gray-900">নতুন অ্যাকাউন্ট খুলুন</h1>
         <p className="mt-1 text-sm text-gray-600">
-          শুধু মোবাইল নম্বর আর ৪ ডিজিটের পিন — ইমেইল লাগবে না। এক মিনিটেই হয়ে যাবে।
+          শুধু মোবাইল নম্বর আর ৪ ডিজিটের পিন দিয়েই অ্যাকাউন্ট খুলুন। এক মিনিটেই হয়ে যাবে।
         </p>
 
         <form onSubmit={submit} className="mt-6 space-y-4" noValidate>
@@ -106,6 +110,13 @@ function RegisterInner() {
           </div>
           {pinField("pin", "৪ ডিজিটের পিন বেছে নিন", "••••")}
           {pinField("confirm", "পিন আবার লিখুন", "একই পিন আবার")}
+          <div>
+            <label htmlFor="recoveryEmail" className={labelCls}>PIN ফেরত পাওয়ার ইমেইল (ঐচ্ছিক)</label>
+            <input id="recoveryEmail" type="email" autoComplete="email" className={inputCls}
+              value={form.recoveryEmail} onChange={set("recoveryEmail")} placeholder="you@gmail.com" />
+            <p className={hintCls}>পিন ভুলে গেলে এই ইমেইলে কোড পাঠিয়ে নতুন পিন সেট করতে পারবেন। লগইন মোবাইল নম্বর দিয়েই হবে।</p>
+            <FieldError>{errors.recoveryEmail}</FieldError>
+          </div>
           {serverError && <p className="rounded-xl bg-red-50 border border-red-200 px-4 py-2.5 text-sm font-semibold text-red-800">{serverError}</p>}
           <button type="submit" disabled={busy} className={`${btnPrimary} w-full py-3`}>
             <UserPlus size={18} /> {busy ? "অ্যাকাউন্ট খোলা হচ্ছে…" : "অ্যাকাউন্ট খুলুন"}
