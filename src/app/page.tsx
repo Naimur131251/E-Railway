@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   Search, ArrowLeftRight, MapPin, CalendarDays, Armchair, TrainFront,
   MousePointerClick, CreditCard, TicketCheck, Timer, ShieldCheck, RotateCcw, Loader2, Info,
@@ -15,6 +16,7 @@ const POPULAR: [string, string][] = [
 const POPULAR_BN: Record<string, string> = { Dhaka: "ঢাকা", Chattogram: "চট্টগ্রাম", Khulna: "খুলনা", Sylhet: "সিলেট", Rajshahi: "রাজশাহী" };
 
 export default function HomePage() {
+  const router = useRouter();
   const [stations, setStations] = useState<Station[]>([]);
   const [stationsError, setStationsError] = useState("");
   const [from, setFrom] = useState("");
@@ -43,7 +45,9 @@ export default function HomePage() {
     if (f === t) { setError("শুরুর স্টেশন আর গন্তব্য স্টেশন একই হতে পারবে না। আলাদা দুটি স্টেশন বেছে নিন।"); return; }
     if (!date) { setError("যাত্রার তারিখ বেছে নিন।"); return; }
     setError("");
-    setError("ধন্যবাদ! স্টেশন আর তারিখ ঠিক আছে। ট্রেনের তালিকা পরের ধাপে (Phase 3) আসবে — তখন এখান থেকেই ট্রেন দেখতে পাবে।");
+    const q = new URLSearchParams({ from: f, to: t, date });
+    if (cls) q.set("class", cls);
+    router.push(`/trains?${q.toString()}`);
   }
 
   function popularRoute(a: string, b: string) {
