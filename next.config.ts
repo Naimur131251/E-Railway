@@ -4,8 +4,6 @@ const apiUrl = process.env.API_URL || "http://localhost:5000";
 
 const nextConfig: NextConfig = {
   /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
   reactCompiler: true,
   turbopack: {
     rules: {

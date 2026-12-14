@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { TrainFront, Ticket, LogOut, Home, Menu, X } from "lucide-react";
+import { TrainFront, Ticket, LayoutDashboard, LogOut, Home, Menu, X } from "lucide-react";
 import { useState } from "react";
 import { useAuth } from "./AuthProvider";
 import { roleLabel } from "@/lib/format";
@@ -10,11 +10,15 @@ export default function Navbar() {
   const { user, loading, logout } = useAuth();
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const isStaff = user && (user.role === "admin" || user.role === "operator");
 
   const links = (
     <>
       <Link href="/" onClick={() => setOpen(false)} className="flex items-center gap-1.5 rounded-lg px-3 py-2 font-semibold text-gray-700 hover:bg-green-50 hover:text-[#006a4e]"><Home size={17} /> হোম</Link>
       <Link href="/my-bookings" onClick={() => setOpen(false)} className="flex items-center gap-1.5 rounded-lg px-3 py-2 font-semibold text-gray-700 hover:bg-green-50 hover:text-[#006a4e]"><Ticket size={17} /> আমার টিকিট</Link>
+      {isStaff && (
+        <Link href="/admin" onClick={() => setOpen(false)} className="flex items-center gap-1.5 rounded-lg px-3 py-2 font-semibold text-gray-700 hover:bg-green-50 hover:text-[#006a4e]"><LayoutDashboard size={17} /> ড্যাশবোর্ড</Link>
+      )}
     </>
   );
 
