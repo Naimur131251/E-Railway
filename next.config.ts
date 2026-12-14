@@ -14,7 +14,14 @@ const nextConfig: NextConfig = {
     },
   },
   async rewrites() {
-    return [{ source: "/api/:path*", destination: `${apiUrl}/api/:path*` }];
+    // Express API proxy — but Better Auth + Next auth routes
+    // (/api/auth/*, /api/pin-login, /api/admin-manage) stay in Next.js.
+    return [
+      {
+        source: "/api/:path((?!auth/|pin-login|admin-manage).*)",
+        destination: `${apiUrl}/api/:path`,
+      },
+    ];
   },
 };
 
