@@ -18,6 +18,9 @@ export default function Footer() {
           <h3 className="font-bold mb-3">দ্রুত লিংক</h3>
           <ul className="space-y-2 text-sm text-green-100/80">
             <li><Link href="/" className="hover:text-white hover:underline">ট্রেন খুঁজুন</Link></li>
+            <li><Link href="/my-bookings" className="hover:text-white hover:underline">আমার টিকিট</Link></li>
+            <li><Link href="/login" className="hover:text-white hover:underline">লগইন</Link></li>
+            <li><Link href="/register" className="hover:text-white hover:underline">নতুন অ্যাকাউন্ট খুলুন</Link></li>
           </ul>
         </div>
         <div>
